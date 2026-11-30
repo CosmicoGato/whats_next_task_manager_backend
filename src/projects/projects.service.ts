@@ -41,16 +41,13 @@ export class ProjectsService {
     return project;
   }
 
-  async update(id: string, updateProjectDto: UpdateProjectDto, user: User) {
-    await this.findOne(id);
+  async update(id: string, updateProjectDto: UpdateProjectDto) {
     const project = await this.projectRepository.update(id, updateProjectDto);
     return project;
   }
 
-  async remove(id: string, user: User) {
-    await this.findOne(id);
+  async remove(id: string) {
     await this.projectRepository.delete(id);
-    
     return `Proyecto Eliminado Correctamente`;
   }
 }

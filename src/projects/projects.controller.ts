@@ -23,7 +23,7 @@ export class ProjectsController {
   findAll(@Query() queryProjectDto: QueryProjectDto, @GetUser() user: User) {
     return this.projectsService.findAll(queryProjectDto, user);
   }
-  
+
   @Get(':id')
   @IsProjectOwner()
   findOne(@CurrentProject() project: Project) {
@@ -31,14 +31,14 @@ export class ProjectsController {
   }
 
   @Patch(':id')
-  @IsAuthenticated()
-  update(@Param('id') id: string, @Body() updateProjectDto: UpdateProjectDto, @GetUser() user: User) {
-    return this.projectsService.update(id, updateProjectDto, user);
+  @IsProjectOwner()
+  update(@Param('id') id: string, @Body() updateProjectDto: UpdateProjectDto) {
+    return this.projectsService.update(id, updateProjectDto);
   }
-  
+
   @Delete(':id')
-  @IsAuthenticated()
-  remove(@Param('id') id: string, @GetUser() user: User) {
-    return this.projectsService.remove(id, user);
+  @IsProjectOwner()
+  remove(@Param('id') id: string) {
+    return this.projectsService.remove(id);
   }
 }
