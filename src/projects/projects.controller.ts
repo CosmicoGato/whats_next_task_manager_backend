@@ -1,10 +1,11 @@
 import { IsAuthenticated } from '../auth/decorators/auth.decorator.js';
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
 import { CreateProjectDto } from './dto/create-project.dto.js';
 import { GetUser } from '../auth/decorators/get-user.decorator.js';
 import { ProjectsService } from './projects.service.js';
 import { UpdateProjectDto } from './dto/update-project.dto.js';
 import { User } from '../auth/entities/user.entity.js';
+import { QueryProjectDto } from './dto/query-project.dto.js';
 
 @Controller('projects')
 export class ProjectsController {
@@ -17,8 +18,9 @@ export class ProjectsController {
   }
 
   @Get()
-  findAll() {
-    return this.projectsService.findAll();
+  @IsAuthenticated()
+  findAll(@Query() queryProjectDto: QueryProjectDto) {
+    return this.projectsService.findAll(queryProjectDto);
   }
 
   @Get(':id')

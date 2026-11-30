@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { CreateProjectDto } from './dto/create-project.dto.js';
-import { UpdateProjectDto } from './dto/update-project.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
+import { paginate } from '../common/helpers/helpers.js';
+
 import { Project } from './entities/project.entity.js';
-import { Repository } from 'typeorm';
 import { User } from '../auth/entities/user.entity.js';
+
+import { Repository } from 'typeorm';
+import { UpdateProjectDto, QueryProjectDto, CreateProjectDto } from './dto/index.js';
 
 @Injectable()
 export class ProjectsService {
@@ -20,8 +22,15 @@ export class ProjectsService {
     return newProject;
   }
 
-  findAll() {
-    return `This action returns all projects`;
+  async findAll(queryProjectDto: QueryProjectDto) {
+    const { limit, page } = queryProjectDto;
+
+    const [data, total] = await this.projectRepository.findAndCount({
+      take: limit,
+      skip: (page - 1) * limit,
+    });
+
+    return paginate(data, total, limit, page);
   }
 
   findOne(id: number) {

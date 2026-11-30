@@ -6,6 +6,7 @@ export class Project {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
+    @Column('text') name: string;
     @Column('text') description: string;
     @CreateDateColumn() createdAt: Date;
     @UpdateDateColumn() updatedAt: Date;
