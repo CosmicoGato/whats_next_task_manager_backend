@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { paginate } from '../common/helpers/helpers.js';
 
@@ -22,26 +22,36 @@ export class ProjectsService {
     return newProject;
   }
 
-  async findAll(queryProjectDto: QueryProjectDto) {
+  async findAll(queryProjectDto: QueryProjectDto, user: User) {
     const { limit, page } = queryProjectDto;
 
     const [data, total] = await this.projectRepository.findAndCount({
       take: limit,
       skip: (page - 1) * limit,
+      where: { owner: { id: user.id } }
     });
 
     return paginate(data, total, limit, page);
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} project`;
+  async findOne(id: string, user: User) {
+    const project = await this.projectRepository.findOneBy({ id });
+    if (!project) throw new NotFoundException(`El proyecto con ID ${id} no existe`);
+    if (user.id != project.owner.id) throw new UnauthorizedException();
+
+    return project;
   }
 
-  update(id: number, updateProjectDto: UpdateProjectDto) {
-    return `This action updates a #${id} project`;
+  async update(id: string, updateProjectDto: UpdateProjectDto, user: User) {
+    await this.findOne(id, user);
+    const project = await this.projectRepository.update(id, updateProjectDto);
+    return project;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} project`;
+  async remove(id: string, user: User) {
+    await this.findOne(id, user);
+    await this.projectRepository.delete(id);
+    
+    return `Proyecto Eliminado Correctamente`;
   }
 }

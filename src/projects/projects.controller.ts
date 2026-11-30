@@ -1,11 +1,9 @@
 import { IsAuthenticated } from '../auth/decorators/auth.decorator.js';
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
-import { CreateProjectDto } from './dto/create-project.dto.js';
 import { GetUser } from '../auth/decorators/get-user.decorator.js';
 import { ProjectsService } from './projects.service.js';
-import { UpdateProjectDto } from './dto/update-project.dto.js';
 import { User } from '../auth/entities/user.entity.js';
-import { QueryProjectDto } from './dto/query-project.dto.js';
+import { QueryProjectDto, UpdateProjectDto, CreateProjectDto } from './dto/index.js';
 
 @Controller('projects')
 export class ProjectsController {
@@ -19,22 +17,25 @@ export class ProjectsController {
 
   @Get()
   @IsAuthenticated()
-  findAll(@Query() queryProjectDto: QueryProjectDto) {
-    return this.projectsService.findAll(queryProjectDto);
+  findAll(@Query() queryProjectDto: QueryProjectDto, @GetUser() user: User) {
+    return this.projectsService.findAll(queryProjectDto, user);
   }
-
+  
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.projectsService.findOne(+id);
+  @IsAuthenticated()
+  findOne(@Param('id') id: string, @GetUser() user: User) {
+    return this.projectsService.findOne(id, user);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateProjectDto: UpdateProjectDto) {
-    return this.projectsService.update(+id, updateProjectDto);
+  @IsAuthenticated()
+  update(@Param('id') id: string, @Body() updateProjectDto: UpdateProjectDto, @GetUser() user: User) {
+    return this.projectsService.update(id, updateProjectDto, user);
   }
-
+  
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.projectsService.remove(+id);
+  @IsAuthenticated()
+  remove(@Param('id') id: string, @GetUser() user: User) {
+    return this.projectsService.remove(id, user);
   }
 }
