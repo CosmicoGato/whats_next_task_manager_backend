@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module.js';
 import { CommonModule } from './common/common.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
+import { SeederModule } from './seeder/seeder.module.js';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { ProjectsModule } from './projects/projects.module.js';
     CommonModule,
     AuthModule,
     ProjectsModule,
+    SeederModule,
   ],
 })
 export class AppModule { }

@@ -11,6 +11,7 @@ import { AuthModule } from '../auth/auth.module.js';
   imports: [
     TypeOrmModule.forFeature([Project]),
     AuthModule,
-  ]
+  ],
+  exports: [TypeOrmModule]
 })
 export class ProjectsModule { }
