@@ -3,6 +3,7 @@ import { UpdateTaskDto } from './dto/update-task.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Task } from './entities/task.entity.js';
 import { Repository } from 'typeorm';
+import { UpdateTaskStatusDto } from './dto/update-task-status.dto.js';
 
 @Injectable()
 export class TasksService {
@@ -30,5 +31,11 @@ export class TasksService {
     await this.taskRepository.delete(id);
     
     return "Tarea Eliminada Correctamente";
+  }
+
+  async updateTaskStatus(id: string, updateTaskStatusDto: UpdateTaskStatusDto){
+    await this.findOne(id);
+    await this.taskRepository.update(id, { status: updateTaskStatusDto.status });
+    return "Tarea Actualizada Correctamente";
   }
 }
