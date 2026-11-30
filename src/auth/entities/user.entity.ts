@@ -1,4 +1,5 @@
-import { Column, Entity, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
+import { type Project } from "../../projects/entities/project.entity.js";
 
 @Entity()
 export class User {
@@ -26,4 +27,6 @@ export class User {
         { array: true, default: ['user'] }
     )
     roles: string[];
+
+    @OneToMany('Project', (project: Project) => project.owner) projects: Project[]
 }
