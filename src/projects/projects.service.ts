@@ -7,13 +7,18 @@ import { User } from '../auth/entities/user.entity.js';
 
 import { Repository } from 'typeorm';
 import { UpdateProjectDto, QueryProjectDto, CreateProjectDto } from './dto/index.js';
+import { CreateTaskDto } from '../tasks/dto/create-task.dto.js';
+import { Task } from '../tasks/entities/task.entity.js';
 
 @Injectable()
 export class ProjectsService {
 
   constructor(
     @InjectRepository(Project)
-    private readonly projectRepository: Repository<Project>
+    private readonly projectRepository: Repository<Project>,
+
+    @InjectRepository(Task)
+    private readonly taskRepository: Repository<Task>,
   ) { }
 
   async create(createProjectDto: CreateProjectDto, user: User) {
@@ -49,5 +54,16 @@ export class ProjectsService {
   async remove(id: string) {
     await this.projectRepository.delete(id);
     return `Proyecto Eliminado Correctamente`;
+  }
+
+  async addTaskToProject(createTaskDto: CreateTaskDto, project: Project) {
+    const task = this.taskRepository.create({ project, ...createTaskDto });
+    await this.taskRepository.save(task);
+    return createTaskDto;
+  }
+
+  async getProjectTasks(project: Project) {
+    const tasks = await this.taskRepository.find({ where: { project: { id: project.id } } });
+    return tasks;
   }
 }

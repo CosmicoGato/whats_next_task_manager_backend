@@ -1,12 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
+import { Project } from '../projects/entities/project.entity.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Task } from './entities/task.entity.js';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class TasksService {
-  create(createTaskDto: CreateTaskDto) {
-    return 'This action adds a new task';
-  }
+  constructor(
+    @InjectRepository(Task)
+    private readonly taskRepository: Repository<Task>
+
+  ) { }
 
   findAll() {
     return `This action returns all tasks`;

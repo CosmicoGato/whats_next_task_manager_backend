@@ -2,6 +2,7 @@ import { BadRequestException, CanActivate, ExecutionContext, Injectable, Unautho
 import { Reflector } from '@nestjs/core';
 import { User } from '../../auth/entities/user.entity.js';
 import { ProjectsService } from '../projects.service.js';
+import { validateUUID } from '../../common/helpers/helpers.js';
 
 @Injectable()
 export class ProjectOwnerGuard implements CanActivate {
@@ -13,8 +14,10 @@ export class ProjectOwnerGuard implements CanActivate {
     async canActivate(context: ExecutionContext): Promise<boolean> {
         const req = context.switchToHttp().getRequest();
         const { id } = req.params;
+        const projectId = await validateUUID(id);
+
         const user = req.user as User;
-        const project = await this.projectService.findOne(id);
+        const project = await this.projectService.findOne(projectId!);
 
         if (!user) throw new BadRequestException('User not found');
         if(project.owner.id != user.id) throw new UnauthorizedException("");

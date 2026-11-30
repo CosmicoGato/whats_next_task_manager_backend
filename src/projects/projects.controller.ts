@@ -7,6 +7,7 @@ import { Project } from './entities/project.entity.js';
 import { ProjectsService } from './projects.service.js';
 import { QueryProjectDto, UpdateProjectDto, CreateProjectDto } from './dto/index.js';
 import { User } from '../auth/entities/user.entity.js';
+import { CreateTaskDto } from '../tasks/dto/create-task.dto.js';
 
 @Controller('projects')
 export class ProjectsController {
@@ -41,4 +42,16 @@ export class ProjectsController {
   remove(@Param('id') id: string) {
     return this.projectsService.remove(id);
   }
+
+  @Post('/addTask/:id')
+  @IsProjectOwner()
+  addTaskToProject(@Body() createTaskDto: CreateTaskDto, @CurrentProject() project: Project, @GetUser() user: User) {
+    return this.projectsService.addTaskToProject(createTaskDto, project);
+  }
+
+  @Get('/getTasks/:id')
+  @IsProjectOwner()
+  getProjectTasks(@CurrentProject() project: Project){
+    return this.projectsService.getProjectTasks(project);
+  } 
 }
