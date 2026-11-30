@@ -41,10 +41,10 @@ export class SeederService {
     }
 
     private async clearDatabase() {
-        const usersQueryBuilder = this.userRepository.createQueryBuilder();
         const projectsQueryBuilder = this.projectRepository.createQueryBuilder();
+        const usersQueryBuilder = this.userRepository.createQueryBuilder();
 
-        await usersQueryBuilder.delete().execute();
         await projectsQueryBuilder.delete().execute();
+        await usersQueryBuilder.delete().execute();
     }
 }

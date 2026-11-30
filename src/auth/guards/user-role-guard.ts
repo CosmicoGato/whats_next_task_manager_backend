@@ -16,6 +16,6 @@ export class UserGuard implements CanActivate {
     const user = req.user as User;
 
     if (!user) throw new BadRequestException('User not found');
-    throw new ForbiddenException("Unauthorized");
+    return true;
   }
 }
