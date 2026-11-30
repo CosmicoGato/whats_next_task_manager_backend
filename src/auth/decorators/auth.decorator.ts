@@ -1,12 +1,9 @@
 import { applyDecorators, UseGuards } from "@nestjs/common";
-import { ValidRoles } from "../interfaces/interfaces.js";
-import { RoleProtected } from "./role-protected.decorator.js";
 import { AuthGuard } from "@nestjs/passport";
-import { UserRoleGuard } from "../guards/user-role-guard.js";
+import { UserGuard } from "../guards/user-role-guard.js";
 
-export function Auth(...roles: ValidRoles[]) {
+export function IsAuthenticated() {
     return applyDecorators(
-        RoleProtected(...roles),
-        UseGuards(AuthGuard(), UserRoleGuard)
+        UseGuards(AuthGuard(), UserGuard)
     );
 }

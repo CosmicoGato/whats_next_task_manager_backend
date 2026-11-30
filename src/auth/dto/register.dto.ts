@@ -14,9 +14,4 @@ export class RegisterDto {
     @MinLength(6)
     @MaxLength(50)
     password: string;
-
-    @IsString({ each: true })
-    @IsArray()
-    @IsOptional()
-    roles: string[];
 }

@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Post } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { RegisterDto, LoginDto } from './dto/index.js';
-import { GetUser, Auth } from './decorators/index.js';
+import { GetUser, IsAuthenticated } from './decorators/index.js';
 import { User } from './entities/user.entity.js';
 
 @Controller('auth')
@@ -19,7 +19,7 @@ export class AuthController {
   }
 
   @Get('check-status')
-  @Auth()
+  @IsAuthenticated()
   checkStatus(@GetUser() user: User) {
     return this.authService.checkStatus(user);
   }
