@@ -1,7 +1,5 @@
-import { Injectable } from '@nestjs/common';
-import { CreateTaskDto } from './dto/create-task.dto.js';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
-import { Project } from '../projects/entities/project.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Task } from './entities/task.entity.js';
 import { Repository } from 'typeorm';
@@ -14,19 +12,23 @@ export class TasksService {
 
   ) { }
 
-  findAll() {
-    return `This action returns all tasks`;
+  async findOne(id: string) {
+    const task = await this.taskRepository.findOne({ where: { id } });
+    if(!task) throw new NotFoundException(`La tarea con ID ${id} no existe`);
+  
+    return task;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} task`;
+  async update(id: string, updateTaskDto: UpdateTaskDto) {
+    await this.findOne(id);
+    const task = await this.taskRepository.update(id, updateTaskDto);
+    return task;
   }
 
-  update(id: number, updateTaskDto: UpdateTaskDto) {
-    return `This action updates a #${id} task`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} task`;
+  async remove(id: string) {
+    await this.findOne(id);
+    await this.taskRepository.delete(id);
+    
+    return "Tarea Eliminada Correctamente";
   }
 }
