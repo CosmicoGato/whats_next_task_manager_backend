@@ -1,11 +1,8 @@
 import { Column, CreateDateColumn, Entity, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { type Project } from "../../projects/entities/project.entity.js";
 
-export enum TaskPriority {
-    LOW = 'low',
-    MEDIUM = 'medium',
-    HIGH = 'high'
-};
+export enum TaskPriority { LOW = 'low', MEDIUM = 'medium', HIGH = 'high' };
+export enum TaskStatus { PENDING = 'pending', IN_PROGRESS = 'in_progress', FINISHED = 'finished' };
 
 @Entity()
 export class Task {
@@ -14,6 +11,7 @@ export class Task {
     @Column('varchar', { length: 120 }) title: string;
     @Column('text') description: string;
     @Column('enum', { enum: TaskPriority, default: TaskPriority.LOW }) priority: TaskPriority;
+    @Column('enum', { enum: TaskStatus, default: TaskStatus.PENDING }) status: TaskStatus;
 
     @CreateDateColumn() createdAt: Date;
     @UpdateDateColumn() updatedAt: Date;
