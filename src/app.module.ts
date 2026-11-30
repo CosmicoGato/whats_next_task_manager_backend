@@ -5,6 +5,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { CommonModule } from './common/common.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
 import { SeederModule } from './seeder/seeder.module.js';
+import { TasksModule } from './tasks/tasks.module.js';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { SeederModule } from './seeder/seeder.module.js';
     AuthModule,
     ProjectsModule,
     SeederModule,
+    TasksModule,
   ],
 })
 export class AppModule { }
