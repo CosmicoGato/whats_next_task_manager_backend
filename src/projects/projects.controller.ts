@@ -1,9 +1,12 @@
-import { IsAuthenticated } from '../auth/decorators/auth.decorator.js';
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
+import { CurrentProject } from './decorators/get-project.decorator.js';
 import { GetUser } from '../auth/decorators/get-user.decorator.js';
+import { IsAuthenticated } from '../auth/decorators/auth.decorator.js';
+import { IsProjectOwner } from './decorators/project-owner.decorator.js';
+import { Project } from './entities/project.entity.js';
 import { ProjectsService } from './projects.service.js';
-import { User } from '../auth/entities/user.entity.js';
 import { QueryProjectDto, UpdateProjectDto, CreateProjectDto } from './dto/index.js';
+import { User } from '../auth/entities/user.entity.js';
 
 @Controller('projects')
 export class ProjectsController {
@@ -22,9 +25,9 @@ export class ProjectsController {
   }
   
   @Get(':id')
-  @IsAuthenticated()
-  findOne(@Param('id') id: string, @GetUser() user: User) {
-    return this.projectsService.findOne(id, user);
+  @IsProjectOwner()
+  findOne(@CurrentProject() project: Project) {
+    return project;
   }
 
   @Patch(':id')

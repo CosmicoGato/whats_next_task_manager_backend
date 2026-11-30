@@ -34,22 +34,21 @@ export class ProjectsService {
     return paginate(data, total, limit, page);
   }
 
-  async findOne(id: string, user: User) {
+  async findOne(id: string) {
     const project = await this.projectRepository.findOneBy({ id });
     if (!project) throw new NotFoundException(`El proyecto con ID ${id} no existe`);
-    if (user.id != project.owner.id) throw new UnauthorizedException();
 
     return project;
   }
 
   async update(id: string, updateProjectDto: UpdateProjectDto, user: User) {
-    await this.findOne(id, user);
+    await this.findOne(id);
     const project = await this.projectRepository.update(id, updateProjectDto);
     return project;
   }
 
   async remove(id: string, user: User) {
-    await this.findOne(id, user);
+    await this.findOne(id);
     await this.projectRepository.delete(id);
     
     return `Proyecto Eliminado Correctamente`;
