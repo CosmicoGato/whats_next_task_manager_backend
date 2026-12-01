@@ -174,6 +174,10 @@ export class DateService {
         return this.add(value, -amount, unit);
     }
 
+    addHours(value: DateInput, hours: number): Date {
+        return this.add(value, hours, 'hours');
+    }
+
     addMonths(value: DateInput, amount: number): Date {
         const date = this.parse(value);
         const p = this.getParts(date);

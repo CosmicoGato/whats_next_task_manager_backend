@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
 import { Repository } from 'typeorm';
@@ -25,24 +25,19 @@ export class AuthService {
   ) { }
 
   async register(registerDto: RegisterDto) {
-    try {
-      const { password, ...userData } = registerDto;
+    const { password, ...userData } = registerDto;
 
-      //CREATE USER
-      const hashPassword = this.encryptationService.hashPassword(password);
-      const user = this.userRepository.create({ ...userData, password: hashPassword });
-      const dbUser = await this.userRepository.save(user);
+    //VALIDATE EMAIL
+    await this.validateEmail(registerDto.email);
 
-      //CREATE TOKEN
-      const token = await this.tokenService.create(user);
+    //CREATE USER
+    const hashPassword = this.encryptationService.hashPassword(password);
+    const user = this.userRepository.create({ ...userData, password: hashPassword });
+    const dbUser = await this.userRepository.save(user);
 
-      //ENVIAR CORREO
-      await this.resendService.sendRegisterEmail({ token: token.token, user });
+    await this.sendRegisterToken(user);
 
-      return UserResource.authUser(user, this.getJwtToken({ id: dbUser.id }));
-    } catch (error) {
-      this.databaseHelpers.handleExeptions(error);
-    }
+    return UserResource.authUser(user, this.getJwtToken({ id: dbUser.id }));
   }
 
   async login(loginDto: LoginDto) {
@@ -57,6 +52,21 @@ export class AuthService {
 
   async checkStatus(user: User) {
     return UserResource.authUser(user, this.getJwtToken({ id: user.id }));
+  }
+
+  async confirmUser(){
+    
+  }
+
+  async validateEmail(email: string) {
+    const user = await this.userRepository.findOneBy({ email });
+    if (user) throw new BadRequestException(`Ya existe un usuario registrado con esa dirección de correo`);
+  }
+
+  async sendRegisterToken(user: User) {
+    const token = await this.tokenService.create(user);
+    await this.resendService.sendRegisterEmail({ token: token.token, user });
+
   }
 
   private getJwtToken(payload: JwtPayload) {
