@@ -29,6 +29,7 @@ Copy `.env.example` -> `.env` before running. `APP_ENV=dev` matters (see below).
 - **Entity relations use string targets** (`@ManyToOne('User', ...)`) plus `import { type X }` to avoid circular ESM imports between entities. The string must match the entity **class name** exactly.
 - Global `ValidationPipe({ whitelist: true, forbidNonWhitelisted: true })` in `src/main.ts`: unknown body/query fields -> 400. Every accepted field needs a class-validator decorator on the DTO.
 - Global route prefix `api` -> all routes are `/api/...`.
+- OpenAPI via `@nestjs/swagger` (no CLI plugin): every DTO field needs `@ApiProperty`/`@ApiPropertyOptional`, every handler `@ApiOperation` + response decorators. Response schema classes live in `<module>/docs/`; shared helpers (`ApiTextResponse`, `ApiPaginatedResponse`, `ApiBadRequest`...) in `src/common/docs/`. Auth decorators (`@IsAuthenticated`, `@IsRegistered`, `@IsProjectOwner`) already add `ApiBearerAuth` + 401. Use `PartialType` from `@nestjs/swagger`, not `@nestjs/mapped-types`. UI at `/api/docs`, spec at `/api/docs-json`.
 - Barrel `index.ts` files in `dto/`, `decorators/`, `helpers/`; export new files through them.
 - User-facing error messages are partly Spanish, partly English.
 - **No comments in generated code.** Do not add comments (inline `//`, block `/* */`, or JSDoc) to any code you write.

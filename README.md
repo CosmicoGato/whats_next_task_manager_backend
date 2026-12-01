@@ -155,6 +155,25 @@ Usar el token devuelto como `Authorization: Bearer <token>` en las rutas protegi
 | `yarn test`       | Tests unitarios (Vitest)                       |
 | `yarn test:e2e`   | Tests e2e (requiere BD y `.env`)               |
 
+## Endpoints
+
+La documentación OpenAPI 3 se genera con `@nestjs/swagger` a partir de los controllers y DTOs. Con el backend levantado:
+
+| Recurso           | URL                                         |
+| ----------------- | ------------------------------------------- |
+| Swagger UI        | `http://localhost:<APP_PORT>/api/docs`      |
+| Spec JSON         | `http://localhost:<APP_PORT>/api/docs-json` |
+| Spec YAML         | `http://localhost:<APP_PORT>/api/docs-yaml` |
+
+Los endpoints protegidos usan `Authorization: Bearer <token>`; en Swagger UI usar el botón **Authorize** con el `token` devuelto por `POST /api/auth/login`.
+
+| Grupo    | Endpoints |
+| -------- | --------- |
+| Auth     | `POST register`, `POST login`, `GET check-status`, `POST confirm-user`, `POST new-token`, `POST new-password-token`, `POST recover-password` |
+| Projects | `POST /`, `GET /`, `GET /:id`, `PATCH /:id`, `DELETE /:id`, `POST /addTask/:id`, `GET /getTasks/:id` |
+| Tasks    | `GET /:id`, `PATCH /:id`, `DELETE /:id`, `POST /changeStatus/:id` |
+| Seeder   | `GET /` (solo `APP_ENV=dev`) |
+
 ## Solución de problemas
 
 | Problema | Solución |
