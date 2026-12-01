@@ -9,6 +9,7 @@ import { JwtPayload } from './interfaces/interfaces.js';
 import { RegisterDto, LoginDto } from './dto/index.js';
 import { User } from './entities/user.entity.js';
 import { UserResource } from './resources/user.resource.js';
+import { ResendService } from '../emails/resend.service.js';
 
 @Injectable()
 export class AuthService {
@@ -17,6 +18,7 @@ export class AuthService {
     private readonly userRepository: Repository<User>,
 
     private readonly encryptationService: AuthEncryptationService,
+    private readonly resendService: ResendService,
     private readonly jwtService: JwtService,
     private readonly databaseHelpers: DatabaseHelpers
   ) { }
@@ -40,6 +42,7 @@ export class AuthService {
 
     if (!user) throw new UnauthorizedException("The user is not active, please comunicate with the administrator");
     this.encryptationService.checkPassword(user.password, password);
+    await this.resendService.sendRegisterEmail({ token: 'TOKEN 123', user })
 
     return UserResource.authUser(user, this.getJwtToken({ id: user.id }));
   }

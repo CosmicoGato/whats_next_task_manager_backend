@@ -1,13 +1,14 @@
 import { AuthController } from './auth.controller.js';
 import { AuthEncryptationService } from './services/auth-encryptation.service.js';
 import { AuthService } from './auth.service.js';
+import { CommonModule } from '../common/common.module.js';
+import { EmailsModule } from '../emails/emails.module.js';
 import { JwtModule } from '@nestjs/jwt';
 import { JwtStrategy } from './strategies/jwt-strategy.js';
 import { Module } from '@nestjs/common';
 import { PassportModule } from '@nestjs/passport';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from './entities/user.entity.js';
-import { CommonModule } from '../common/common.module.js';
 
 @Module({
   controllers: [AuthController],
@@ -26,7 +27,8 @@ import { CommonModule } from '../common/common.module.js';
       }
     }),
 
-    CommonModule
+    CommonModule,
+    EmailsModule
   ],
 
   exports: [TypeOrmModule, PassportModule, JwtModule, JwtStrategy, AuthService]
