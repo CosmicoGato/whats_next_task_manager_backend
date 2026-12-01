@@ -56,8 +56,6 @@ export class AuthService {
   }
 
   async confirmUser(user: User, confirmUserDto: ConfirmUserDto) {
-    this.verifyUserConfirmation(user);
-
     await this.tokenService.validateToken(confirmUserDto.token, user.id);
     await this.userRepository.update(user.id, { isConfirmed: true, confirmedAt: this.dateService.currentDateTime() });
     return 'Usuario Confirmado Correctamente';
@@ -69,15 +67,9 @@ export class AuthService {
   }
 
   async sendRegisterToken(user: User) {
-    this.verifyUserConfirmation(user);
-
     const token = await this.tokenService.create(user);
     await this.resendService.sendRegisterEmail({ token: token.token, user });
 
-  }
-
-  private verifyUserConfirmation(user: User) {
-    if (user.isConfirmed) throw new BadRequestException(`El usuario con email ${user.email} ya fue confirmado`);
   }
 
   private getJwtToken(payload: JwtPayload) {

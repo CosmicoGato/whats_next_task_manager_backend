@@ -59,6 +59,9 @@ export const registerTemplate = ({ name, token, appName = "What's Next" }: Regis
                 </tr>
               </table>
               <p style="margin:0;font-size:13px;line-height:1.6;color:#6b7280;">
+                El token es válido por solamente 1 hora.
+              </p>
+              <p style="margin:0;font-size:13px;line-height:1.6;color:#6b7280;">
                 Si no creaste una cuenta, puedes ignorar este correo.
               </p>
             </td>

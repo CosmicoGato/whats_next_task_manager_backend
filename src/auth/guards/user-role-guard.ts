@@ -1,4 +1,4 @@
-import { BadRequestException, CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { Reflector } from '@nestjs/core';
 import { User } from '../entities/user.entity.js';
@@ -15,8 +15,10 @@ export class UserGuard implements CanActivate {
     const req = context.switchToHttp().getRequest();
     const user = req.user as User;
 
-    if (!user) throw new BadRequestException('User not found');
-    
+    if (!user) throw new BadRequestException('Usuario no encontrado');
+    if (!user.isConfirmed) throw new UnauthorizedException('Usuario no confirmado');
+
+
     return true;
   }
 }

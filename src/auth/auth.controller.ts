@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Post } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { RegisterDto, LoginDto } from './dto/index.js';
-import { GetUser, IsAuthenticated } from './decorators/index.js';
+import { GetUser, IsAuthenticated, IsRegistered } from './decorators/index.js';
 import { User } from './entities/user.entity.js';
 import { ConfirmUserDto } from './dto/confirm-user.dto.js';
 
@@ -26,13 +26,13 @@ export class AuthController {
   }
 
   @Post('confirm-user')
-  @IsAuthenticated()
+  @IsRegistered()
   confirmUser(@Body() confirmUserDto: ConfirmUserDto, @GetUser() user: User) {
     return this.authService.confirmUser(user, confirmUserDto);
   }
 
   @Post('new-token')
-  @IsAuthenticated()
+  @IsRegistered()
   generateNewToken(@GetUser() user: User){
     return this.authService.sendRegisterToken(user);
   }
