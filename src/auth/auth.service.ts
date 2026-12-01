@@ -11,6 +11,7 @@ import { User } from './entities/index.js';
 import { UserResource } from './resources/user.resource.js';
 import { ConfirmUserDto } from './dto/confirm-user.dto.js';
 import { DateService } from '../common/services/date.service.js';
+import { RecoverPasswordDto } from './dto/recover-password.dto.js';
 
 @Injectable()
 export class AuthService {
@@ -59,6 +60,10 @@ export class AuthService {
     await this.tokenService.validateToken(confirmUserDto.token, user.id);
     await this.userRepository.update(user.id, { isConfirmed: true, confirmedAt: this.dateService.currentDateTime() });
     return 'Usuario Confirmado Correctamente';
+  }
+
+  async recoverPassword(recoverPasswordDto: RecoverPasswordDto){
+    return recoverPasswordDto;
   }
 
   async validateEmail(email: string) {
