@@ -9,6 +9,9 @@ export class User {
     @Column('text', { unique: true }) email: string;
     @Column('text') password: string;
     @Column('boolean', { default: true }) isActive: boolean;
+    @Column('boolean', { default: false }) isConfirmed: boolean;
+    @Column('timestamp', {  nullable: true }) confirmedAt: Date;
 
-    @OneToMany('Project', (project: Project) => project.owner) projects: Project[]
+    @OneToMany('Project', (project: Project) => project.owner) projects: Project[];
+
 }
