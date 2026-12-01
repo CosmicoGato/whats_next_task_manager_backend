@@ -30,4 +30,10 @@ export class AuthController {
   confirmUser(@Body() confirmUserDto: ConfirmUserDto, @GetUser() user: User) {
     return this.authService.confirmUser(user, confirmUserDto);
   }
+
+  @Post('new-token')
+  @IsAuthenticated()
+  generateNewToken(@GetUser() user: User){
+    return this.authService.sendRegisterToken(user);
+  }
 }
