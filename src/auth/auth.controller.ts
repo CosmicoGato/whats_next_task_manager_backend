@@ -5,6 +5,7 @@ import { GetUser, IsAuthenticated, IsRegistered } from './decorators/index.js';
 import { User } from './entities/user.entity.js';
 import { ConfirmUserDto } from './dto/confirm-user.dto.js';
 import { RecoverPasswordDto } from './dto/recover-password.dto.js';
+import { NewPasswordTokenDto } from './dto/new-password-token.dto.js';
 
 @Controller('auth')
 export class AuthController {
@@ -36,6 +37,11 @@ export class AuthController {
   @IsRegistered()
   generateNewToken(@GetUser() user: User) {
     return this.authService.sendRegisterToken(user);
+  }
+
+  @Post('new-password-token')
+  generateNewPasswordToken(@Body() newPasswordTokenDto: NewPasswordTokenDto) {
+    return this.authService.sendRecoverPasswordToken(newPasswordTokenDto);
   }
 
   @Post('recover-password')

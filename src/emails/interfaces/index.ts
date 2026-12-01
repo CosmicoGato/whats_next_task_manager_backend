@@ -4,3 +4,8 @@ export interface RegisterEmailPayload {
     token: string;
     user: User;
 }
+
+export interface RecoverPasswordEmailPayload {
+    token: string;
+    user: User;
+}

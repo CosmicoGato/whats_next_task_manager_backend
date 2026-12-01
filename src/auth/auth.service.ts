@@ -7,11 +7,12 @@ import { AuthEncryptationService, TokenService } from './services/index.js';
 import { JwtPayload } from './interfaces/interfaces.js';
 import { RegisterDto, LoginDto } from './dto/index.js';
 import { ResendService } from '../emails/resend.service.js';
-import { User } from './entities/index.js';
+import { TokenType, User } from './entities/index.js';
 import { UserResource } from './resources/user.resource.js';
 import { ConfirmUserDto } from './dto/confirm-user.dto.js';
 import { DateService } from '../common/services/date.service.js';
 import { RecoverPasswordDto } from './dto/recover-password.dto.js';
+import { NewPasswordTokenDto } from './dto/new-password-token.dto.js';
 
 @Injectable()
 export class AuthService {
@@ -56,14 +57,25 @@ export class AuthService {
     return UserResource.authUser(user, this.getJwtToken({ id: user.id }));
   }
 
+  async getUserByEmail(email: string) {
+    const user = await this.userRepository.findOneBy({ email: email, isActive: true });
+    if (!user) throw new BadRequestException(`No existe un usuario relacionado con ese Email`);
+    return user;
+  }
+
   async confirmUser(user: User, confirmUserDto: ConfirmUserDto) {
-    await this.tokenService.validateToken(confirmUserDto.token, user.id);
+    await this.tokenService.validateToken(confirmUserDto.token, user.id, TokenType.REGISTER_TOKEN);
     await this.userRepository.update(user.id, { isConfirmed: true, confirmedAt: this.dateService.currentDateTime() });
     return 'Usuario Confirmado Correctamente';
   }
 
-  async recoverPassword(recoverPasswordDto: RecoverPasswordDto){
-    return recoverPasswordDto;
+  async recoverPassword(recoverPasswordDto: RecoverPasswordDto) {
+    const user = await this.getUserByEmail(recoverPasswordDto.email);
+    await this.tokenService.validateToken(recoverPasswordDto.token, user.id, TokenType.PASSWORD_TOKEN);
+    user.password = this.encryptationService.hashPassword(recoverPasswordDto.password);
+
+    await this.userRepository.save(user);
+    return 'La contraseña fue reestablecida correctamente';
   }
 
   async validateEmail(email: string) {
@@ -72,9 +84,15 @@ export class AuthService {
   }
 
   async sendRegisterToken(user: User) {
-    const token = await this.tokenService.create(user);
+    const token = await this.tokenService.create(user, TokenType.REGISTER_TOKEN);
     await this.resendService.sendRegisterEmail({ token: token.token, user });
 
+  }
+
+  async sendRecoverPasswordToken(newPasswordTokenDto: NewPasswordTokenDto) {
+    const user = await this.getUserByEmail(newPasswordTokenDto.email);
+    const token = await this.tokenService.create(user, TokenType.PASSWORD_TOKEN);
+    await this.resendService.sendRecoverPasswordEmail({ token: token.token, user });
   }
 
   private getJwtToken(payload: JwtPayload) {
