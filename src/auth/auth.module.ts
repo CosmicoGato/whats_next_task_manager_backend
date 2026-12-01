@@ -10,10 +10,11 @@ import { PassportModule } from '@nestjs/passport';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from './entities/user.entity.js';
 import { Token } from './entities/token.entity.js';
+import { TokenService } from './services/index.js';
 
 @Module({
   controllers: [AuthController],
-  providers: [AuthService, AuthEncryptationService, JwtStrategy],
+  providers: [AuthService, AuthEncryptationService, JwtStrategy, TokenService],
   imports: [
     TypeOrmModule.forFeature([User, Token]),
     PassportModule.register({ defaultStrategy: 'jwt' }),

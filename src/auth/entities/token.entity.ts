@@ -10,4 +10,5 @@ export class Token {
     @Column({ type: 'varchar', length: 6 }) token: string;
     @OneToOne('User', (user: User) => user.token) @JoinColumn() user: User;
     @CreateDateColumn() createdAt: Date;
+    @CreateDateColumn() expiresAt: Date;
 }

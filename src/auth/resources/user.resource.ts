@@ -7,7 +7,8 @@ export class UserResource {
             id: user.id,
             name: user.name,
             email: user.email,
-            token: token
+            token: token,
+            isConfirmed: user.isConfirmed,
         };
     }
 }

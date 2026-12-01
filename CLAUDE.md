@@ -31,6 +31,7 @@ Copy `.env.example` -> `.env` before running. `APP_ENV=dev` matters (see below).
 - Global route prefix `api` -> all routes are `/api/...`.
 - Barrel `index.ts` files in `dto/`, `decorators/`, `helpers/`; export new files through them.
 - User-facing error messages are partly Spanish, partly English.
+- **No comments in generated code.** Do not add comments (inline `//`, block `/* */`, or JSDoc) to any code you write.
 
 ## Architecture
 

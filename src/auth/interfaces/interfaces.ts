@@ -3,6 +3,7 @@ export interface AuthUserInterface {
     name: string;
     email: string;
     token: string;
+    isConfirmed: boolean;
 }
 
 export interface JwtPayload {

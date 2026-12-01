@@ -70,6 +70,7 @@ Llenar el `.env`. Ejemplo funcional para desarrollo local:
 APP_ENV=dev
 APP_NAME=whats-next-db
 APP_PORT=3000
+APP_TIMEZONE=America/Guatemala
 
 DB_HOST=localhost
 DB_PORT=5432
@@ -130,6 +131,7 @@ Usar el token devuelto como `Authorization: Bearer <token>` en las rutas protegi
 | `APP_ENV`         | Entorno. `dev` habilita sync de esquema y seeder          |
 | `APP_NAME`        | Nombre del contenedor de PostgreSQL                       |
 | `APP_PORT`        | Puerto de la API (default `3000`)                         |
+| `APP_TIMEZONE`    | Zona horaria IANA para `DateService` (default `UTC`)      |
 | `DB_HOST`         | Host de PostgreSQL                                        |
 | `DB_PORT`         | Puerto de PostgreSQL (default `5432`)                     |
 | `DB_NAME`         | Nombre de la base de datos (se crea al levantar Docker)   |
