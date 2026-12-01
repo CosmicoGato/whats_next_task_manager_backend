@@ -7,15 +7,19 @@ import { AuthEncryptationService } from './services/auth-encryptation.service.js
 import { DatabaseHelpers } from '../common/providers/database-helpers.js';
 import { JwtPayload } from './interfaces/interfaces.js';
 import { RegisterDto, LoginDto } from './dto/index.js';
-import { User } from './entities/user.entity.js';
-import { UserResource } from './resources/user.resource.js';
 import { ResendService } from '../emails/resend.service.js';
+import { Token, User } from './entities/index.js';
+import { UserResource } from './resources/user.resource.js';
+import { generateToken } from './helpers/index.js';
 
 @Injectable()
 export class AuthService {
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
+
+    @InjectRepository(Token)
+    private readonly tokenRepository: Repository<Token>,
 
     private readonly encryptationService: AuthEncryptationService,
     private readonly resendService: ResendService,
@@ -26,9 +30,20 @@ export class AuthService {
   async register(registerDto: RegisterDto) {
     try {
       const { password, ...userData } = registerDto;
+
+      //CREATE USER
       const hashPassword = this.encryptationService.hashPassword(password);
       const user = this.userRepository.create({ ...userData, password: hashPassword });
       const dbUser = await this.userRepository.save(user);
+
+      //CREATE TOKEN
+      const token = generateToken();
+      const newToken = this.tokenRepository.create({ token, user });
+      await this.tokenRepository.save(newToken);
+
+      //ENVIAR CORREO
+      await this.resendService.sendRegisterEmail({ token, user });
+
 
       return UserResource.authUser(user, this.getJwtToken({ id: dbUser.id }));
     } catch (error) {
@@ -42,8 +57,7 @@ export class AuthService {
 
     if (!user) throw new UnauthorizedException("The user is not active, please comunicate with the administrator");
     this.encryptationService.checkPassword(user.password, password);
-    await this.resendService.sendRegisterEmail({ token: 'TOKEN 123', user })
-
+   
     return UserResource.authUser(user, this.getJwtToken({ id: user.id }));
   }
 

@@ -1,5 +1,6 @@
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, OneToMany, OneToOne, PrimaryGeneratedColumn } from "typeorm";
 import { type Project } from "../../projects/entities/project.entity.js";
+import { type Token } from "./token.entity.js";
 
 @Entity()
 export class User {
@@ -13,5 +14,6 @@ export class User {
     @Column('timestamp', {  nullable: true }) confirmedAt: Date;
 
     @OneToMany('Project', (project: Project) => project.owner) projects: Project[];
+    @OneToOne('Token', (token: Token) => token.user) token: Token;
 
 }
