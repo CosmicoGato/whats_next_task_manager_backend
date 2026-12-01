@@ -1,6 +1,6 @@
 import { DateService } from "../../common/services/date.service.js";
 import { generateToken } from "../helpers/index.js";
-import { Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { Token, User } from "../entities/index.js";
@@ -14,13 +14,30 @@ export class TokenService {
         private readonly dateService: DateService,
     ) { }
 
-    async create(user: User): Promise<Token> {
+    async create(user: User) {
         const token = this.generateSixDigitToken();
         const expiresAt = this.dateService.addHours(new Date(), 1);
         const newToken = this.tokenRepository.create({ token, user, expiresAt });
         await this.tokenRepository.save(newToken);
 
         return newToken;
+    }
+
+    async validateToken(token: string, userId: User['id']) {
+        const tokenExists = await this.tokenRepository.findOne({
+            where: { token, user: { id: userId } }
+        });
+
+        if(!tokenExists) throw new BadRequestException('Token Invalido, vuelve generar otro he intenta de nuevo');
+
+        const isExpired = this.dateService.isAfter(new Date(), tokenExists.expiresAt);
+        if(isExpired) throw new BadRequestException('Token Invalido, vuelve generar otro he intenta de nuevo');
+
+        await this.remove(tokenExists.id);
+    }
+
+    async remove(id: string){
+        await this.tokenRepository.delete(id);
     }
 
     generateSixDigitToken() {

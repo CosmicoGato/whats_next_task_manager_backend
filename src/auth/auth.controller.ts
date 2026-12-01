@@ -3,6 +3,7 @@ import { AuthService } from './auth.service.js';
 import { RegisterDto, LoginDto } from './dto/index.js';
 import { GetUser, IsAuthenticated } from './decorators/index.js';
 import { User } from './entities/user.entity.js';
+import { ConfirmUserDto } from './dto/confirm-user.dto.js';
 
 @Controller('auth')
 export class AuthController {
@@ -22,5 +23,11 @@ export class AuthController {
   @IsAuthenticated()
   checkStatus(@GetUser() user: User) {
     return this.authService.checkStatus(user);
+  }
+
+  @Post('confirm-user')
+  @IsAuthenticated()
+  confirmUser(@Body() confirmUserDto: ConfirmUserDto, @GetUser() user: User) {
+    return this.authService.confirmUser(user, confirmUserDto);
   }
 }

@@ -4,12 +4,13 @@ import { JwtService } from '@nestjs/jwt';
 import { Repository } from 'typeorm';
 
 import { AuthEncryptationService, TokenService } from './services/index.js';
-import { DatabaseHelpers } from '../common/providers/database-helpers.js';
 import { JwtPayload } from './interfaces/interfaces.js';
 import { RegisterDto, LoginDto } from './dto/index.js';
 import { ResendService } from '../emails/resend.service.js';
 import { User } from './entities/index.js';
 import { UserResource } from './resources/user.resource.js';
+import { ConfirmUserDto } from './dto/confirm-user.dto.js';
+import { DateService } from '../common/services/date.service.js';
 
 @Injectable()
 export class AuthService {
@@ -18,10 +19,10 @@ export class AuthService {
     private readonly userRepository: Repository<User>,
 
     private readonly encryptationService: AuthEncryptationService,
+    private readonly dateService: DateService,
     private readonly tokenService: TokenService,
     private readonly resendService: ResendService,
     private readonly jwtService: JwtService,
-    private readonly databaseHelpers: DatabaseHelpers
   ) { }
 
   async register(registerDto: RegisterDto) {
@@ -54,8 +55,10 @@ export class AuthService {
     return UserResource.authUser(user, this.getJwtToken({ id: user.id }));
   }
 
-  async confirmUser(){
-    
+  async confirmUser(user: User, confirmUserDto: ConfirmUserDto) {
+    await this.tokenService.validateToken(confirmUserDto.token, user.id);
+    await this.userRepository.update(user.id, { isConfirmed: true, confirmedAt: this.dateService.currentDateTime() });
+    return 'Usuario Confirmado Correctamente';
   }
 
   async validateEmail(email: string) {
