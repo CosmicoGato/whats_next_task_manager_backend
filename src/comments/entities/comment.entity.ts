@@ -11,6 +11,6 @@ export class Comment {
     @CreateDateColumn() createdAt: Date;
     @UpdateDateColumn() updatedAt: Date;
 
-    @ManyToOne('User', (user: User) => user.comments) user: User;
+    @ManyToOne('User', (user: User) => user.comments, { eager: true }) user: User;
     @ManyToOne('Task', (task: Task) => task.comments) task: Task;
 }

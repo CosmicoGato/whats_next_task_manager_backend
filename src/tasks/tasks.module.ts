@@ -13,9 +13,10 @@ import { CommentsModule } from '../comments/comments.module.js';
   imports: [
     TypeOrmModule.forFeature([Task]),
     forwardRef(() => ProjectsModule),
+    forwardRef(() => CommentsModule),
     AuthModule,
-    CommentsModule
+
   ],
-  exports: [ TypeOrmModule ]
+  exports: [ TypeOrmModule, TasksService ]
 })
 export class TasksModule { }

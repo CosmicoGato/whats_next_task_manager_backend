@@ -1,1 +1,9 @@
-export class CreateCommentDto {}
+import { IsString, IsUUID } from "class-validator";
+
+export class CreateCommentDto {
+    @IsString()
+    comment: string;
+
+    @IsUUID()
+    taskId: string;
+}
