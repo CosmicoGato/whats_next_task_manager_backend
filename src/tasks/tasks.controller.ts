@@ -6,6 +6,8 @@ import { IsAuthenticated } from '../auth/decorators/auth.decorator.js';
 import { UpdateTaskStatusDto } from './dto/update-task-status.dto.js';
 import { TaskResponse } from './docs/index.js';
 import { ApiBadRequest, ApiNotFound, ApiTextResponse, UpdateResultResponse } from '../common/docs/index.js';
+import { GetUser } from '../auth/decorators/get-user.decorator.js';
+import { User } from '../auth/entities/index.js';
 
 @ApiTags('Tasks')
 @ApiParam({ name: 'id', format: 'uuid', description: 'ID de la tarea' })
@@ -48,5 +50,11 @@ export class TasksController {
   @ApiBadRequest('ID no es un UUID válido o status inválido')
   updateTaskStatus(@Param('id', ParseUUIDPipe) id: string, @Body() updateTaskStatusDto: UpdateTaskStatusDto){
     return this.tasksService.updateTaskStatus(id, updateTaskStatusDto);
+  }
+
+  @Get('/getTaskComments/:id')
+  @IsAuthenticated()
+  getTaskComments(@Param('id', ParseUUIDPipe) id: string, @GetUser() user: User){
+    return this.tasksService.getTaskComments(id, user);
   }
 }

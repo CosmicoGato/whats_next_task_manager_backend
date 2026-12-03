@@ -4,12 +4,16 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Task } from './entities/task.entity.js';
 import { Repository } from 'typeorm';
 import { UpdateTaskStatusDto } from './dto/update-task-status.dto.js';
+import { User } from '../auth/entities/index.js';
+import { CommentsService } from '../comments/comments.service.js';
 
 @Injectable()
 export class TasksService {
   constructor(
     @InjectRepository(Task)
-    private readonly taskRepository: Repository<Task>
+    private readonly taskRepository: Repository<Task>,
+
+    private readonly commentsService: CommentsService
 
   ) { }
 
@@ -37,5 +41,12 @@ export class TasksService {
     await this.findOne(id);
     await this.taskRepository.update(id, { status: updateTaskStatusDto.status });
     return "Tarea Actualizada Correctamente";
+  }
+
+  async getTaskComments(id: string, user: User){
+    await this.findOne(id);
+    const comments = await this.commentsService.findAll(id);
+
+    return comments;
   }
 }

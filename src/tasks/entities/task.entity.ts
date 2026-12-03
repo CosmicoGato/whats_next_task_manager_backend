@@ -1,5 +1,6 @@
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { type Project } from "../../projects/entities/project.entity.js";
+import { Comment } from "../../comments/entities/comment.entity.js";
 
 export enum TaskPriority { LOW = 'low', MEDIUM = 'medium', HIGH = 'high' };
 export enum TaskStatus { PENDING = 'pending', IN_PROGRESS = 'in_progress', FINISHED = 'finished' };
@@ -17,4 +18,5 @@ export class Task {
     @UpdateDateColumn() updatedAt: Date;
 
     @ManyToOne('Project', (project: Project) => project.tasks) @JoinColumn({name: 'project_id'}) project: Project;
+    @OneToMany('Comment', (comment: Comment) => comment.task) comments: Comment[];
 }
