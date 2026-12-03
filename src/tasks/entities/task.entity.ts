@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { type Project } from "../../projects/entities/project.entity.js";
 
 export enum TaskPriority { LOW = 'low', MEDIUM = 'medium', HIGH = 'high' };
@@ -16,5 +16,5 @@ export class Task {
     @CreateDateColumn() createdAt: Date;
     @UpdateDateColumn() updatedAt: Date;
 
-    @ManyToOne('Project', (project: Project) => project.tasks) project: Project;
+    @ManyToOne('Project', (project: Project) => project.tasks) @JoinColumn({name: 'project_id'}) project: Project;
 }

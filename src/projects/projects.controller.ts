@@ -10,7 +10,7 @@ import { QueryProjectDto, UpdateProjectDto, CreateProjectDto } from './dto/index
 import { User } from '../auth/entities/user.entity.js';
 import { CreateTaskDto } from '../tasks/dto/create-task.dto.js';
 import { ProjectResponse } from './docs/index.js';
-import { TaskResponse } from '../tasks/docs/index.js';
+import { TasksByStatusResponse } from '../tasks/docs/index.js';
 import { ApiBadRequest, ApiPaginatedResponse, ApiTextResponse, UpdateResultResponse } from '../common/docs/index.js';
 
 @ApiTags('Projects')
@@ -70,8 +70,11 @@ export class ProjectsController {
 
   @Get('/getTasks/:id')
   @IsProjectOwner()
-  @ApiOperation({ summary: 'Listar tareas del proyecto' })
-  @ApiOkResponse({ type: TaskResponse, isArray: true })
+  @ApiOperation({
+    summary: 'Listar tareas del proyecto agrupadas por estado',
+    description: 'Devuelve un objeto con las llaves pending, in_progress y finished. Cada llave contiene un arreglo (vacío si no hay tareas) con las tareas del proyecto en ese estado.',
+  })
+  @ApiOkResponse({ type: TasksByStatusResponse })
   getProjectTasks(@CurrentProject() project: Project){
     return this.projectsService.getProjectTasks(project);
   }

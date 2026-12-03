@@ -63,7 +63,26 @@ export class ProjectsService {
   }
 
   async getProjectTasks(project: Project) {
-    const tasks = await this.taskRepository.find({ where: { project: { id: project.id } } });
-    return tasks;
+    const tasks = await this.taskRepository.query(`
+          SELECT
+          JSON_BUILD_OBJECT(
+            'pending', COALESCE(
+              JSON_AGG(task) FILTER (WHERE status = 'pending'),
+              '[]'::json
+            ),
+            'in_progress', COALESCE(
+              JSON_AGG(task) FILTER (WHERE status = 'in_progress'),
+              '[]'::json
+            ),
+            'finished', COALESCE(
+              JSON_AGG(task) FILTER (WHERE status = 'finished'),
+              '[]'::json
+            )
+          ) AS tasks
+        FROM task
+        WHERE project_id = $1
+            `, [project.id]
+    );
+    return tasks[0].tasks;
   }
 }
