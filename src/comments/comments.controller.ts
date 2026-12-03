@@ -7,6 +7,7 @@ import { CreateCommentDto, UpdateCommentDto } from './dto/index.js';
 import { GetUser } from '../auth/decorators/get-user.decorator.js';
 import { IsAuthenticated } from '../auth/decorators/auth.decorator.js';
 import { User } from '../auth/entities/index.js';
+import { IsOwner } from './decorators/is-owner.decorator.js';
 
 @ApiTags('Comments')
 @Controller('comments')
@@ -35,7 +36,7 @@ export class CommentsController {
   }
 
   @Patch(':id')
-  @IsAuthenticated()
+  @IsOwner()
   @ApiOperation({ summary: 'Actualizar comentario' })
   @ApiParam({ name: 'id', format: 'uuid', description: 'ID del comentario' })
   @ApiTextResponse(200, 'Comentario actualizado correctamente')
@@ -46,7 +47,7 @@ export class CommentsController {
   }
 
   @Delete(':id')
-  @IsAuthenticated()
+  @IsOwner()
   @ApiOperation({ summary: 'Eliminar comentario' })
   @ApiParam({ name: 'id', format: 'uuid', description: 'ID del comentario' })
   @ApiTextResponse(200, 'Comentario Eliminado Correctamente')

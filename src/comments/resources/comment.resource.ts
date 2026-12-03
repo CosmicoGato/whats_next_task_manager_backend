@@ -10,6 +10,7 @@ export class CommentResource {
             id: comment.id,
             comment: comment.comment,
             createdBy: comment.user.name,
+            createrId: comment.user.id,
             createdAt: comment.createdAt,
             updatedAt: comment.updatedAt,
         }
