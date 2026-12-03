@@ -4,6 +4,7 @@ import { Controller, Get, Body, Patch, Param, Delete, ParseUUIDPipe, Post } from
 import { GetUser } from '../auth/decorators/get-user.decorator.js';
 import { IsAuthenticated } from '../auth/decorators/auth.decorator.js';
 import { TaskResponse } from './docs/index.js';
+import { CommentResponse } from '../comments/docs/index.js';
 import { TasksService } from './tasks.service.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 import { UpdateTaskStatusDto } from './dto/update-task-status.dto.js';
@@ -54,6 +55,9 @@ export class TasksController {
 
   @Get('/getTaskComments/:id')
   @IsAuthenticated()
+  @ApiOperation({ summary: 'Listar comentarios de la tarea' })
+  @ApiOkResponse({ type: CommentResponse, isArray: true })
+  @ApiBadRequest('ID no es un UUID válido')
   getTaskComments(@Param('id', ParseUUIDPipe) id: string, @GetUser() user: User) {
     return this.tasksService.getTaskComments(id, user);
   }

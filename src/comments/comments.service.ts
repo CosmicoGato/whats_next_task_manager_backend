@@ -26,7 +26,7 @@ export class CommentsService {
 
     const newComment = this.commentRepository.create({ comment, user, task });
     await this.commentRepository.save(newComment);
-    return newComment;
+    return CommentResource.toJson(newComment);
   }
 
   async findOne(id: string) {
